@@ -33,10 +33,7 @@ public class RegisterController {
 
         if (password.length() < 6) {
             return ResponseEntity.badRequest()
-                .body(Map.of(
-                    "message",
-                    "Password must be at least 6 characters."
-                ));
+                .body(Map.of("message", "Password must be at least 6 characters."));
         }
 
         try {
