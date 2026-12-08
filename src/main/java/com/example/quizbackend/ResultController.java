@@ -5,6 +5,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -17,6 +18,7 @@ public class ResultController {
         this.jdbc = jdbc;
     }
 
+    // SAVE QUIZ RESULT
     @PostMapping("/api/results")
     public ResponseEntity<Map<String, String>> saveResult(
             @RequestBody Map<String, Object> data) {
@@ -53,9 +55,34 @@ public class ResultController {
             );
 
         } catch (Exception e) {
+            e.printStackTrace();
+
             return ResponseEntity.internalServerError().body(
                 Map.of("message", "Failed to save quiz result.")
             );
+        }
+    }
+
+    // GET STUDENT QUIZ RESULTS
+    @GetMapping("/api/results/{email}")
+    public ResponseEntity<List<Map<String, Object>>> getResults(
+            @PathVariable String email) {
+
+        try {
+            List<Map<String, Object>> results = jdbc.queryForList(
+                "SELECT r.total_questions, r.score, r.percentage " +
+                "FROM results r " +
+                "JOIN students s ON r.student_id = s.id " +
+                "WHERE s.email = ? " +
+                "ORDER BY r.id DESC",
+                email
+            );
+
+            return ResponseEntity.ok(results);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(List.of());
         }
     }
 }
